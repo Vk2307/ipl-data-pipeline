@@ -1,0 +1,22 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+
+# dbt
+ipl_dbt/target/
+ipl_dbt/dbt_packages/
+ipl_dbt/logs/
+logs/
+
+# Data files (large, can be re-downloaded)
+ipl_raw/
+ipl_csv2/
+*.zip
+*.csv
+!ipl_dbt/seeds/*.csv
+
+# Secrets
+.env
+profiles.yml
+*.pem

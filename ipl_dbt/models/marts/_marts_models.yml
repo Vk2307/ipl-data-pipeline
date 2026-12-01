@@ -1,0 +1,185 @@
+version: 2
+
+models:
+  - name: dim_team
+    description: "One row per team name that appears in the IPL data."
+    columns:
+      - name: team_id
+        description: "md5 hash of team_name. Stable identity of a team."
+        data_tests:
+          - not_null
+          - unique
+
+      - name: team_name
+        description: "Team name as written in the Cricsheet data."
+        data_tests:
+          - not_null
+          - unique
+
+  - name: dim_venue
+    description: "One row per venue (ground) that appears in the IPL data."
+    columns:
+      - name: venue_id
+        description: "md5 hash of venue_name. Stable identity of a venue."
+        data_tests:
+          - not_null
+          - unique
+
+      - name: venue_name
+        description: "Venue name as written in the Cricsheet data."
+        data_tests:
+          - not_null
+          - unique
+
+  - name: dim_player
+    description: "One row per player name that appears as striker, non-striker or bowler."
+    columns:
+      - name: player_id
+        description: "md5 hash of player_name. Stable identity of a player."
+        data_tests:
+          - not_null
+          - unique
+
+      - name: player_name
+        description: "Player name as written in the Cricsheet data (initials plus surname)."
+        data_tests:
+          - not_null
+          - unique
+
+  - name: fct_deliveries
+    description: "One row per delivery. Names are replaced by ids that point to the dim tables."
+    columns:
+      - name: delivery_id
+        description: "match_id-innings-ball. Identity of each delivery."
+        data_tests:
+          - not_null
+          - unique
+
+      - name: match_id
+        description: "Cricsheet match id."
+        data_tests:
+          - not_null
+
+      - name: venue_id
+        description: "Points to dim_venue."
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_venue')
+                field: venue_id
+
+      - name: batting_team_id
+        description: "Points to dim_team."
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_team')
+                field: team_id
+
+      - name: bowling_team_id
+        description: "Points to dim_team."
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_team')
+                field: team_id
+
+      - name: striker_id
+        description: "Points to dim_player."
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_player')
+                field: player_id
+
+      - name: non_striker_id
+        description: "Points to dim_player."
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_player')
+                field: player_id
+
+      - name: bowler_id
+        description: "Points to dim_player."
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_player')
+                field: player_id
+
+      - name: dismissed_player_id
+        description: "Points to dim_player. Empty when there is no wicket."
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_player')
+                field: player_id
+
+    
+  - name: fct_matches
+    description: "One row per match, built by summing the rows of fct_deliveries."
+    columns:
+      - name: match_id
+        description: "Cricsheet match id."
+        data_tests:
+          - not_null
+          - unique
+
+      - name: venue_id
+        description: "Points to dim_venue."
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_venue')
+                field: venue_id
+
+      - name: first_innings_team_id
+        description: "Team that batted first. Points to dim_team."
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_team')
+                field: team_id
+
+      - name: second_innings_team_id
+        description: "Team that batted second. Points to dim_team."
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_team')
+                field: team_id
+
+      - name: total_runs
+        description: "All runs in the match, including super overs."
+        data_tests:
+          - not_null
+
+  
+  - name: player_season_stats
+    description: "One row per player per season, with batting and bowling totals."
+    columns:
+      - name: player_season_id
+        description: "md5 of player_id and season. Identity of each row."
+        data_tests:
+          - not_null
+          - unique
+
+      - name: player_id
+        description: "Points to dim_player."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_player')
+                field: player_id
+
+      - name: player_name
+        description: "Player name from dim_player."
+        data_tests:
+          - not_null
+
+      - name: season
+        description: "Season label as written by Cricsheet, for example 2016 or 2020/21."
+        data_tests:
+          - not_null

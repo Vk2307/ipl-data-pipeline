@@ -1,0 +1,55 @@
+version: 2
+
+models:
+  - name: stg_deliveries
+    description: "IPL ball-by-ball data, a cleaned copy of raw. Each row = one delivery."
+
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - match_id
+              - innings
+              - ball_label
+
+    columns:
+      - name: delivery_id
+        description: "match_id-innings-ball. Unique identity of each delivery."
+        data_tests:
+          - not_null
+          - unique
+
+      - name: innings
+        description: "1 and 2 are the normal innings; 3 to 6 are super overs."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5, 6]
+                quote: false
+
+      - name: wicket_type
+        description: "How the batter was dismissed. NULL = no wicket."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - caught
+                  - bowled
+                  - run out
+                  - lbw
+                  - caught and bowled
+                  - stumped
+                  - hit wicket
+                  - retired hurt
+                  - retired out
+                  - obstructing the field
+
+      - name: runs_off_bat
+        description: "Runs scored off the bat on this delivery."
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 6
+                inclusive: true
